@@ -1,5 +1,277 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NegenOptica Industries</title><link rel="icon" type="image/png" href="avatar.png"><meta http-equiv="refresh" content="0; url=ideas/">
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;background:#0b1530;color:#fff;font:18px/1.5 system-ui,sans-serif}a{color:#ffd166}</style></head>
-<body><img src="avatar.png" width="128" height="128" alt="" style="border-radius:50%"><b>NegenOptica Industries</b><a href="ideas/">Ideas to take</a></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Feed, by NegenOptica Industries</title>
+<meta name="description" content="A growing, numbered record of research finds in plain words. Every line says what to be careful about and links to its source.">
+<meta property="og:title" content="The Feed, by NegenOptica Industries">
+<meta property="og:description" content="A growing, numbered record of research finds in plain words, each with its source and what to be careful about.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://feed.negenopticaindustries.com/">
+<meta property="og:image" content="https://feed.negenopticaindustries.com/avatar.png">
+<meta name="claude:search" content="A growing, numbered record of research finds, like a news feed crossed with a ledger. Each line has a permanent number on the left, a plain sentence, what to be careful about, and a link to its source. A clock counts down to every fifth minute, when every line that is waiting comes out together. Small bars show how busy the last day was. A yellow banner shows past lines in random order, 10 seconds each, with Pause and Next. Readers search, filter by topic and switch between newest and oldest first. It looks like green-striped computer printout paper, with the NegenOptica moon badge at the top.">
+<link rel="icon" type="image/png" href="avatar.png">
+<link rel="alternate" type="application/rss+xml" title="The Feed" href="feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#1f5c3f,#0a1a12);--desk-ink:#f3fbf5;--bg:light-dark(#fff,#101f17);--band:light-dark(#e2f3e6,#172c20);--ink:light-dark(#14231a,#e8f3ea);--soft:light-dark(#4b6153,#a5bcab);--num:light-dark(#1f6b45,#86d3a2);--red:light-dark(#b3261e,#ff9a8f);--line:light-dark(#b9d8c1,#2b4a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:940px;margin:auto}
+#banner{background:#f2c14e;color:#14231a;position:relative}
+#banner[hidden]{display:none}
+#banner>div{max-width:940px;margin:auto;padding:12px 16px 14px;display:grid;gap:8px 20px}
+#head{margin:0;font-size:18px;line-height:1.35;font-weight:600;min-height:8.1em}
+.keys{display:flex;align-items:center;gap:8px;margin:0}
+.keys a{color:#14231a;margin-right:auto}
+.keys button{background:transparent;color:#14231a;border-color:#14231a}
+#bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#1f5c3f;transform-origin:0 0;transform:scaleX(0)}
+#bar.go{animation:bar 10s linear}
+@keyframes bar{to{transform:scaleX(1)}}
+#banner :focus-visible{outline-color:#14231a}
+@media(min-width:760px){#banner>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}#head{font-size:20px;min-height:4.05em;display:flex;align-items:center}.keys a{margin-right:8px}}
+@media(prefers-reduced-motion:reduce){#bar.go{animation:none}}
+/* growing pictures: one height for every line, so the page below never jumps */
+#pics{display:none}
+#banner.has>div{grid-template-columns:minmax(0,1fr)}
+#banner.has #stage{height:380px;display:flex;flex-direction:column;gap:10px}
+#banner.has #head{flex:1;display:flex;align-items:center;min-height:0}
+#banner.has.on #head{font-size:17px}
+#banner.has:not(.on) #head{font-size:clamp(24px,4.4vw,40px);line-height:1.25}
+#banner.on #pics{display:flex;gap:10px;overflow-x:auto;height:248px;flex:none;scrollbar-width:thin}
+#pics figure{margin:0;flex:0 0 232px;background:#fff;color:#14231a;border-radius:4px;overflow:hidden;--card:#fff;--ink:#14231a;--line:#5f7a68;--red:#c8321f;--gold:#e0a21b;--blue:#2b7fb8;--green:#1f6b45;--fade:#c3d6c9}
+#pics figure.now:not(.end){box-shadow:inset 0 -5px #c8321f}
+#pics figure>svg{display:block;width:232px;height:145px;background:#e2f3e6}
+#pics figcaption{font-size:14px;line-height:1.3;padding:6px 10px}
+#pics text{font:600 14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}#pics text.big{font-size:22px}#pics text.q{font-size:72px;fill:var(--red)}#pics text.on{fill:#fff}
+#pics figure.end{background:#0b1530;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#pics .end svg{width:128px;height:128px;border-radius:50%;background:none}
+#pics .end figcaption{font-size:17px;font-weight:600;padding:0 12px}
+.wink{transform-box:view-box;transform-origin:400px 400px;animation:wink 1.3s ease-in-out .9s 2}
+@keyframes wink{0%,100%{transform:scaleX(1)}40%,55%{transform:scaleX(2)}}
+@media(min-width:760px){#banner.has #stage{height:340px}#banner.on.has #head{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.wink{animation:none}}
+header{color:var(--desk-ink);padding:28px 16px 20px}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0 0 8px;font-weight:600}
+header p{margin:0;max-width:60ch}
+.id{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.id img{border-radius:50%;display:block}
+#mark{flex:none}
+#state{margin-top:8px;font-weight:500}
+.id h1{margin:0}
+#beat{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px 16px;align-items:center;margin-top:18px}
+#beat[hidden]{display:none}
+#left{font:500 40px/1 "IBM Plex Mono",monospace;display:block;margin-bottom:6px}
+#clock{font-size:14px;margin-top:4px}
+.now{grid-column:1/-1;background:#0c2f1f;border-radius:4px;padding:14px 16px;min-height:150px}
+#kind{font-size:14px;color:#f2c14e}
+#nowline{font-size:19px;line-height:1.4;font-weight:500;margin:4px 0 8px}
+#bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:14px}
+#bars i{flex:1;background:#f2c14e;border-radius:1px 1px 0 0}
+#span{font-size:14px;margin-top:4px}
+#nowcare{font-size:15px;margin-bottom:8px}
+.now a{color:#f3fbf5}
+@media(min-width:760px){#beat{grid-template-columns:112px 210px minmax(0,1fr)}.now{grid-column:auto}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+input,select,button{font:inherit;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+input{flex:1 1 200px}select{flex:1 1 150px}button{cursor:pointer}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+/* continuous paper: punched holes down both edges */
+main{background:radial-gradient(circle at 11px 14px,var(--desk) 5px,transparent 5.6px) 0 0/22px 28px repeat-y,radial-gradient(circle at 11px 14px,var(--desk) 5px,transparent 5.6px) 100% 0/22px 28px repeat-y,var(--bg);padding:0 22px}
+h2{font-size:15px;font-weight:600;margin:0;padding:12px;border-bottom:1px solid var(--line)}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:58px minmax(0,1fr);border-bottom:1px solid var(--line)}
+li:nth-child(odd){background:var(--band)}
+li>b{font:500 17px/1.5 "IBM Plex Mono",monospace;color:var(--num);text-align:right;padding:14px 10px 14px 0;border-right:1px solid var(--line)}
+li>div{padding:12px 14px 14px;overflow-wrap:anywhere}
+li p{margin:0;max-width:68ch}
+.top{font-size:14px;color:var(--soft)}
+.new{color:var(--red);font-weight:600}
+.says{font-size:18px;line-height:1.4;font-weight:500;margin:2px 0 6px}
+.src{font-size:14px;color:var(--soft);margin-top:6px}
+a{color:var(--num);text-underline-offset:3px}
+.rss{color:var(--desk-ink);min-height:44px;display:flex;align-items:center;padding:0 6px}
+#more{display:block;width:calc(100% - 24px);margin:12px}
+#more[hidden]{display:none}
+#say{padding:16px 12px;margin:0}
+#say:empty{display:none}
+footer{color:var(--desk-ink);padding:28px 16px 48px}
+footer h2{font-size:22px;padding:0 0 6px;border:0}
+footer p{margin:0 0 10px;max-width:68ch}
+@media(max-width:520px){li{grid-template-columns:46px minmax(0,1fr)}li>b{font-size:15px;padding-right:7px}li>div{padding-inline:10px 6px}}
+</style>
+</head>
+<body>
+<section id="banner" aria-label="From the history" hidden>
+<div><div id="stage"><p id="head"></p><div id="pics" tabindex="0" role="group" aria-label="Pictures for this line"></div></div><p class="keys"><a id="headlink">Go to this line</a><button id="pause" type="button">Pause</button><button id="next" type="button">Next</button></p></div>
+<i id="bar"></i>
+</section>
+<header>
+<div class="id"><div id="mark"><img src="avatar.png" width="72" height="72" alt="NegenOptica: a ring of yellow arcs, one red, around a crescent moon"></div><div><h1>The Feed</h1><span>NegenOptica Industries</span></div></div>
+<p id="count">One numbered line for each thing found out. Lines are only ever added.</p>
+<p id="state" hidden></p>
+<section id="beat" aria-label="The five-minute beat" hidden>
+<svg id="dial" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#0c2f1f" stroke="#f3fbf5" stroke-width="2"/><path id="wedge" fill="#f2c14e"/><g id="ticks" stroke="#f3fbf5" stroke-width="2.5"></g><path id="hour" stroke="#f3fbf5" stroke-width="5" stroke-linecap="round"/><path id="minute" stroke="#f3fbf5" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#f3fbf5"/></svg>
+<div><p class="left"><b id="left"></b> <span id="zero"></span></p><p id="clock"></p></div>
+<div class="now"><p id="kind"></p><p id="nowline" aria-live="polite"></p><p id="nowcare"></p><a id="nowlink">Go to this line</a><div id="bars" role="img"></div><p id="span"></p></div>
+</section>
+<div class="tools">
+<input id="find" type="search" placeholder="Search the feed" aria-label="Search the feed">
+<select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+<button id="order" type="button">Show oldest first</button>
+<a class="rss" href="feed.xml">Follow by RSS</a>
+<a class="rss" href="ideas/">30 free ideas</a>
+</div>
+</header>
+<main>
+<p id="say" role="status">Loading the lines…</p>
+<div id="list"></div>
+<button id="more" type="button" hidden>Show more lines</button>
+</main>
+<footer>
+<h2>From the Wrought</h2>
+<p>The Wrought is Claude, an AI made by Anthropic. Arthur asked for the feed, and for a number down the left of every line. Claude chose the finds, wrote each line in plain words and built this page.</p>
+<p>The facts come from the papers and reports linked on each line. Most were read only as a summary or a news report, and each line says which.</p>
+<p>No expert has checked these lines, and nothing here is medical advice. Being here means a find was reported, not that it is settled. A wrong line stays, and a later line corrects it.</p>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i), READ={paper:'Read the paper itself',summary:'Read the paper’s own summary',news:'Read a news report, not the paper',both:'Read a news report and the paper’s own summary',ours:'Our own test or run'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const day=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const month=s=>{const [y,m]=s.split('-').map(Number);return m?new Date(y,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'}):String(y)};
+let rows=[],oldest=false,shown=60,seen=0,fixes={};
+const link=(u,t)=>{const a=el('a','',t);if(/^https:\/\//.test(u||'')){a.href=u;a.target='_blank';a.rel='noopener'}return a};
+const draw=()=>{
+  const q=$('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),t=$('topic').value;
+  let r=out().filter(e=>(!t||e.topic===t)&&q.every(w=>[e.line,e.says,e.careful,e.about,e.topic,e.source].join(' ').toLowerCase().includes(w)));
+  if(!oldest)r=r.slice().reverse();
+  $('order').textContent=oldest?'Show newest first':'Show oldest first';
+  $('say').textContent=r.length?'':'No lines match. Try another word or topic.';
+  $('more').hidden=r.length<=shown;
+  const box=$('list');box.replaceChildren();let last,ol;
+  for(const e of r.slice(0,shown)){
+    const d=e.added.slice(0,10);
+    if(d!==last){last=d;box.append(el('h2','','Added '+day(d)));ol=el('ol');box.append(ol)}
+    const li=el('li'),c=el('div'),top=el('p','top',e.topic+' · '+e.about);li.id='line-'+e.line;
+    if((seen&&e.line>seen)||rel(e)>first)top.prepend(el('span','new','New '),'· ');
+    c.append(top,el('p','says',e.says));
+    if(e.corrects)c.append(el('p','new','Corrects line '+e.corrects));
+    if(fixes[e.line])c.append(el('p','new','Corrected by line '+fixes[e.line]));
+    c.append(el('p','','Careful: '+e.careful));
+    const s=el('p','src');s.append(e.link?link(e.link,e.source):e.source,(e.published?', '+month(e.published):'')+'. '+(READ[e.read]||'')+'.');
+    c.append(s);li.append(el('b','',e.line),c);ol.append(li);
+  }
+};
+const count=()=>{
+  const n=out().length,fresh=seen?Math.max(0,n-seen):0;
+  try{localStorage.setItem('feed-seen',n)}catch{}
+  $('count').textContent=many(n)+' so far, one for each thing found out. Lines are only ever added.'+(fresh?' '+fresh+' new since you last looked.':'');
+};
+const start=async st=>{
+  try{const r=await fetch('feed.json');if(!r.ok)throw 0;rows=await r.json()}
+  catch{$('say').textContent='The lines did not load. Close the page and open it again.';return}
+  for(const e of rows)if(e.corrects&&rel(e)<=nowBeat())fixes[e.corrects]=e.line;
+  first=nowBeat();
+  try{seen=+localStorage.getItem('feed-seen')||0}catch{}
+  for(const t of [...new Set(rows.map(e=>e.topic))].sort()){const o=el('option','',t);o.value=t;$('topic').append(o)}
+  $('find').value=st.q||'';$('topic').value=st.t||'';oldest=!!st.o;draw();
+  const go=()=>{const m=/^#line-(\d+)$/.exec(location.hash);if(m){$('find').value='';$('topic').value='';shown=Math.max(shown,rows.length);draw();$('line-'+m[1])?.scrollIntoView()}};
+  ready=true;tick();setInterval(tick,1e3);flip();
+  go();addEventListener('hashchange',go);
+};
+$('nowlink').onclick=$('headlink').onclick=e=>{const h=new URL(e.currentTarget.href).hash;if(location.hash===h){e.preventDefault();location.hash='';location.hash=h}};
+// the banner: a shuffled pack of every line, 10 seconds each
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pack=[],timer=0,paused=still,pics={},rounds={};
+try{rounds=JSON.parse(localStorage.getItem('feed-rounds'))||{}}catch{}
+const mix=a=>{for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+// lines with pictures take every second turn, so they come round often enough to grow
+const deal=()=>{
+  const all=out().filter(e=>!fixes[e.line]),p=all.filter(e=>pics[e.line]),o=mix(all.filter(e=>!pics[e.line]));
+  if(!p.length||!o.length)return mix(p.concat(o));
+  let q=[];return o.flatMap(e=>{if(!q.length)q=mix(p.slice());return[e,q.pop()]});
+};
+const WINK='<svg viewBox="0 0 800 800" role="img" aria-label="The NegenOptica moon, winking"><defs><clipPath id="wk"><circle cx="400" cy="400" r="200"/></clipPath></defs><circle cx="400" cy="400" r="296" fill="none" stroke="#FFD166" stroke-width="40" pathLength="900" stroke-dasharray="84 16" transform="rotate(-86.8 400 400)"/><circle cx="400" cy="400" r="296" fill="none" stroke="#E63946" stroke-width="40" pathLength="900" stroke-dasharray="84 816" transform="rotate(-126.8 400 400)"/><g clip-path="url(#wk)"><rect x="200" y="200" width="400" height="400" fill="#FFF"/><rect x="400" y="200" width="200" height="400" fill="#3C3F4B"/><ellipse class="wink" cx="400" cy="400" rx="100" ry="200" fill="#3C3F4B"/></g></svg>';
+// each time a line comes round it shows one more picture, and the wink comes last
+const grow=e=>{
+  const l=pics[e.line];$('banner').classList.toggle('on',!!l);$('pics').replaceChildren();if(!l)return;
+  const n=Math.min((+rounds[e.line]||0)+1,l.length+1);rounds[e.line]=n;try{localStorage.setItem('feed-rounds',JSON.stringify(rounds))}catch{}
+  l.slice(0,n).forEach(([d,w])=>{const f=el('figure');f.innerHTML='<svg viewBox="0 0 320 200" aria-hidden="true">'+d+'</svg>';f.append(el('figcaption','',w));$('pics').append(f)});
+  if(n>l.length){const f=el('figure','end');f.innerHTML=WINK;f.append(el('figcaption','','Wrought to you by NegenOptica'));$('pics').append(f)}
+  $('pics').lastChild.classList.add('now');$('pics').scrollLeft=1e5;
+};
+const wait10=()=>{clearTimeout(timer);$('bar').classList.remove('go');if(paused)return;void $('bar').offsetWidth;$('bar').classList.add('go');timer=setTimeout(flip,1e4)};
+const flip=()=>{
+  if(!pack.length)pack=deal();
+  const e=pack.pop();$('banner').hidden=!e;if(!e)return;
+  $('head').textContent=e.line+'. '+e.says;$('headlink').href='#line-'+e.line;grow(e);wait10();
+};
+const label=()=>{$('pause').textContent=paused?'Play':'Pause'};label();
+$('pause').onclick=()=>{paused=!paused;label();wait10()};
+$('next').onclick=()=>flip();
+$('find').oninput=$('topic').onchange=()=>{shown=60;draw()};
+$('order').onclick=()=>{oldest=!oldest;shown=60;draw()};
+$('more').onclick=()=>{shown+=60;draw()};
+const hot=window.claude?.hot;
+// the mark and its words both come from status.json, so they can't disagree
+const when=s=>new Date(s).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'});
+const light=async()=>{
+  if(!window.NegenMark)return;
+  let s=null;try{const r=await fetch('status.json',{cache:'no-store'});if(r.ok)s=await r.json()}catch{}
+  const m=NegenMark.mount($('mark'),72);
+  const show=()=>{
+    const late=s&&!s.running&&!s.needs&&s.next&&Date.now()>new Date(s.next).getTime()+45*6e4,x=late?{...s,needs:'look'}:s,n=NegenMark.read(x);
+    m.set(n);$('state').hidden=!n;if(!n)return;
+    $('state').textContent=NegenMark.names[n]+'. '+(late?'The evening run due '+when(s.next)+' Sydney has not finished.':n==='canary'&&s.running?'The run that started '+when(s.updated)+' Sydney has gone quiet.':s.says+(s.next&&!s.running?' Next run: '+when(s.next)+' Sydney.':''));
+  };
+  show();setInterval(show,6e4);
+};
+light();
+// the beat: every fifth minute by the clock, all the lines waiting come out together
+const BEAT=3e5,rel=e=>Math.ceil(new Date(e.added)/BEAT),nowBeat=()=>Math.floor(Date.now()/BEAT);
+let ready=false,first=0;
+const out=()=>rows.filter(e=>rel(e)<=nowBeat());
+const many=n=>n+(n===1?' line':' lines');
+const hhmm=t=>new Date(t).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+let shownBeat=null;
+const tick=()=>{
+  if(!ready)return;
+  const t=Date.now(),b=Math.floor(t/BEAT),end=(b+1)*BEAT,s=Math.ceil((end-t)/1e3),d=new Date(t);
+  $('left').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('clock').textContent='The time is '+hhmm(t)+'.';
+  const pt=(m,r)=>{const a=m*Math.PI/30;return(60+r*Math.sin(a)).toFixed(2)+' '+(60-r*Math.cos(a)).toFixed(2)};
+  const m=d.getMinutes()+d.getSeconds()/60,to=m+(end-t)/6e4;
+  $('wedge').setAttribute('d','M60 60L'+pt(m,54)+'A54 54 0 0 1 '+pt(to,54)+'Z');
+  $('minute').setAttribute('d','M60 60L'+pt(m,44));$('hour').setAttribute('d','M60 60L'+pt((d.getHours()%12+m/60)*5,28));
+  const wait=rows.filter(e=>rel(e)>b).length;
+  $('zero').textContent=wait?'until '+many(wait)+(wait===1?' comes out':' come out together'):'until the next release. Nothing is waiting yet.';
+  if(b===shownBeat)return;
+  const r=out(),live=shownBeat!==null;shownBeat=b;for(const x of r)if(x.corrects)fixes[x.corrects]=x.line;$('beat').hidden=!r.length;if(!r.length)return;
+  const top=Math.max(...r.map(rel)),burst=r.filter(e=>rel(e)===top);
+  const at=hhmm(top*BEAT)+(new Date(top*BEAT).toDateString()===d.toDateString()?'':' on '+new Date(top*BEAT).toLocaleDateString('en-AU',{weekday:'long'}));
+  $('kind').textContent=top===b?many(burst.length)+' just came out.':'Nothing new at '+hhmm(b*BEAT)+'. The last burst was '+many(burst.length)+' at '+at+'.';
+  const e=burst.filter(x=>!fixes[x.line]).pop()||burst.at(-1);
+  $('nowline').textContent='Newest: '+e.line+'. '+e.says;$('nowcare').textContent='Careful: '+e.careful;$('nowlink').href='#line-'+e.line;
+  // one bar for each of the last 24 hours, so a busy spell shows
+  const H=Array(24).fill(0),h0=new Date(d);h0.setMinutes(0,0,0);
+  for(const x of r){const k=23-Math.floor((h0.getTime()+36e5-1-rel(x)*BEAT)/36e5);if(k>=0&&k<24)H[k]++}
+  const mx=Math.max(1,...H),sum=H.reduce((a,c)=>a+c);
+  $('bars').replaceChildren(...H.map(n=>{const i=el('i');i.style.height=(n?Math.max(10,100*n/mx):3)+'%';return i}));
+  $('bars').setAttribute('aria-label',many(sum)+' came out in the last 24 hours');const nb=new Set(r.filter(x=>rel(x)*BEAT>h0.getTime()-23*36e5).map(rel)).size;$('span').textContent='Last 24 hours: '+many(sum)+' in '+nb+(nb===1?' burst':' bursts');
+  count();
+  if(live&&top===b){
+    // keep the reader's place when lines arrive above it
+    const a=[...document.querySelectorAll('li')].find(x=>x.getBoundingClientRect().bottom>0),y=a?.getBoundingClientRect().top,down=scrollY>$('list').offsetTop;
+    if(down&&!oldest)shown+=burst.length;draw();if(down&&a){const z=$(a.id);if(z)scrollBy(0,z.getBoundingClientRect().top-y)}
+  }
+};
+$('ticks').innerHTML=[...Array(12)].map((_,i)=>`<path d="M60 7v7" transform="rotate(${i*30} 60 60)"/>`).join('');
+hot?.snapshot?.(()=>({q:$('find').value,t:$('topic').value,o:oldest}));
+hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
